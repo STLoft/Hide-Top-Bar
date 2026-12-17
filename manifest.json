@@ -1,0 +1,11 @@
+{
+    "display_name": "Hide Top Bar",
+    "loading_order": 6,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "STLoft",
+    "version": "0.1.0",
+    "homePage": "https://github.com/STLoft/Hide-Top-Bar"
+}

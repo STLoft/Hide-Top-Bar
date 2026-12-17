@@ -1,0 +1,129 @@
+/* Hide Top Bar — 상단 메뉴를 숨기고 손잡이를 끌어 여는 확장
+   --tbp-h: 메뉴 높이(JS가 잼). 끌 때 위치는 JS가 요소의 top을 직접 바꾼다(아래 top은 시작값). */
+
+:root {
+    --tbp-h: var(--topBarBlockSize);
+    --tbp-shown: 0px;
+    --tbp-speed: 0.22s;
+}
+
+/* ── 메뉴 위치: 위로 밀어 올려 숨김 ───────────────────────── */
+body.tbp-on #top-bar,
+body.tbp-on #top-settings-holder {
+    top: calc(var(--tbp-shown) - var(--tbp-h));
+    transition: top var(--tbp-speed) ease, visibility 0s;
+}
+
+/* 메뉴가 채팅 위에 덮이므로, 테마의 반투명 바탕 사이로 채팅 글자가 비치지 않게 같은 색을 불투명하게 칠한다
+   (이 문법을 모르는 브라우저는 원래 바탕을 그대로 쓴다) */
+html body.tbp-on #top-bar {
+    background-color: rgb(from var(--SmartThemeBlurTintColor) r g b / 1) !important;
+}
+
+/* 다 숨긴 뒤에는 그림자·눌림까지 없앰 (애니메이션이 끝난 다음에 숨김) */
+body.tbp-on.tbp-hidden #top-bar,
+body.tbp-on.tbp-hidden #top-settings-holder {
+    visibility: hidden;
+    transition: top var(--tbp-speed) ease, visibility 0s linear var(--tbp-speed);
+}
+
+body.tbp-on.tbp-dragging #top-bar,
+body.tbp-on.tbp-dragging #top-settings-holder,
+body.tbp-on.tbp-dragging #tbp-handle {
+    transition: none;
+}
+
+/* ── 채팅창이 메뉴 자리까지 올라옴 ───────────────────────── */
+/* #sheld 자신의 top·height가 이 변수를 쓰므로 여기서만 0으로 바꾼다 */
+body.tbp-on #sheld,
+body.tbp-on #toast-container {
+    --topBarBlockSize: 0px;
+}
+
+body.tbp-on #sheld {
+    transition: top var(--tbp-speed) ease;
+}
+
+/* 손가락 끌기를 브라우저가 가로채지 않게: 열린 메뉴, 숨긴 상태의 채팅 맨 윗줄(Chat Top Bar) */
+body.tbp-on #top-bar,
+body.tbp-on #top-settings-holder .drawer-toggle,
+body.tbp-on.tbp-hidden #extensionTopBar,
+body.tbp-on.tbp-hidden #extensionConnectionProfiles {
+    touch-action: none;
+}
+
+/* ── 손잡이 ───────────────────────────────────────────── */
+#tbp-handle {
+    display: none;
+}
+
+body.tbp-on #tbp-handle {
+    display: flex;
+    position: fixed;
+    top: var(--tbp-shown);
+    left: 50%;
+    transform: translateX(-50%);
+    /* --tbp-len·--tbp-thick: 설정의 손잡이 길이·두께(보이는 선과 잡는 자리를 같이 바뀜) */
+    width: calc(96px * var(--tbp-len, 1));
+    height: calc(16px * var(--tbp-thick, 1));
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: calc(4px * var(--tbp-thick, 1));
+    box-sizing: border-box;
+    z-index: 3006;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: top var(--tbp-speed) ease;
+}
+
+#tbp-handle::before {
+    content: '';
+    display: block;
+    width: calc(40px * var(--tbp-len, 1));
+    height: calc(4px * var(--tbp-thick, 1));
+    border-radius: calc(4px * var(--tbp-thick, 1));
+    background-color: var(--SmartThemeBodyColor);
+    opacity: var(--tbp-handle-opacity, 0.35);
+    box-shadow: 0 0 4px var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.4));
+    transition: opacity 0.15s ease, width 0.15s ease;
+}
+
+body.tbp-on #tbp-handle:hover::before,
+body.tbp-dragging #tbp-handle::before {
+    opacity: 0.8;
+    width: calc(52px * var(--tbp-len, 1));
+}
+
+body.tbp-dragging #tbp-handle {
+    cursor: grabbing;
+}
+
+/* 손가락으로 쓸 때는 손잡이 잡는 자리를 조금 키움(보이는 선 크기는 같음) */
+@media (pointer: coarse) {
+    body.tbp-on #tbp-handle {
+        width: calc(128px * var(--tbp-len, 1));
+        height: calc(22px * var(--tbp-thick, 1));
+        padding-top: calc(5px * var(--tbp-thick, 1));
+    }
+}
+
+/* ── 설정 칸 ─────────────────────────────────────────── */
+#tbp-settings .tbp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+#tbp-settings .tbp-row input[type="range"] {
+    flex: 1;
+}
+
+#tbp-settings .tbp-note {
+    font-size: 0.85em;
+    opacity: 0.7;
+    margin: 2px 0 6px;
+}
