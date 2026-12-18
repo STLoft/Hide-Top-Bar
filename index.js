@@ -237,9 +237,9 @@ function buildSettings() {
         <div class="inline-drawer-content">
             <label class="checkbox_label tbp-row"><input id="tbp-enabled" type="checkbox"> 상단 메뉴 숨기기</label>
             <div class="tbp-note">맨 위 가운데 손잡이를 아래로 끌거나 누르면 메뉴가 열립니다. 위로 밀면 다시 숨겨요.</div>
-            <label class="checkbox_label tbp-row"><input id="tbp-close-chat" type="checkbox"> 채팅을 누르면 메뉴 닫기</label>
-            <label class="checkbox_label tbp-row"><input id="tbp-hide-chatbar" type="checkbox"> Chat Top Bar 줄도 같이 숨기기</label>
+            <label class="checkbox_label tbp-row"><input id="tbp-hide-chatbar" type="checkbox"> Chat Top Bar 숨기기</label>
             <div class="tbp-note">Chat Top Bar 확장이 있을 때만 쓰입니다. 메뉴를 열면 메뉴 아래에 같이 나옵니다.</div>
+            <label class="checkbox_label tbp-row"><input id="tbp-close-chat" type="checkbox"> 채팅을 누르면 메뉴 닫기</label>
             <div class="tbp-row"><span>손잡이 진하기</span><input id="tbp-opacity" type="range" min="0.05" max="1" step="0.05"><span id="tbp-opacity-value"></span></div>
             ${Object.entries(SIZES).map(([key, size]) => `<div class="tbp-row"><span>${size.label}</span><input data-tbp-size="${key}" type="range" min="${size.min}" max="${size.max}" step="0.1"><span data-tbp-size-value="${key}"></span></div>`).join('')}
         </div>
