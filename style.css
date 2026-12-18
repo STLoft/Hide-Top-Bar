@@ -44,6 +44,17 @@ body.tbp-on #sheld {
     transition: top var(--tbp-speed) ease;
 }
 
+/* 설정 'Chat Top Bar 줄도 같이 숨기기': 닫혀 있는 동안 그 줄(과 연결 프로필 줄)을 없애고,
+   메뉴를 열면 채팅창을 메뉴 높이만큼 내려서 그 줄이 메뉴 아래에 보이게 한다 */
+body.tbp-on.tbp-hide-chatbar.tbp-closed #extensionTopBar,
+body.tbp-on.tbp-hide-chatbar.tbp-closed #extensionConnectionProfiles {
+    display: none !important;
+}
+
+body.tbp-on.tbp-hide-chatbar:not(.tbp-closed) #sheld {
+    --topBarBlockSize: var(--tbp-h);
+}
+
 /* 손가락 끌기를 브라우저가 가로채지 않게: 열린 메뉴, 숨긴 상태의 채팅 맨 윗줄(Chat Top Bar) */
 body.tbp-on #top-bar,
 body.tbp-on #top-settings-holder .drawer-toggle,

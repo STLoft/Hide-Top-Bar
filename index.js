@@ -1,7 +1,7 @@
 // Hide Top Bar — 상단 메뉴를 숨기고, 맨 위 손잡이를 아래로 끌어 여는 확장
 // (처음 이름이 Top Bar Pull이라 설정 키 topBarPull·CSS 접두어 tbp-는 그대로 둔다. 다른 확장이 tbp- 클래스를 본다)
 const KEY = 'topBarPull';
-const DEFAULTS = Object.freeze({ enabled: true, closeOnChat: true, handleOpacity: 0.35, handleLength: 1, handleThickness: 1 });
+const DEFAULTS = Object.freeze({ enabled: true, closeOnChat: true, hideChatBar: false, handleOpacity: 0.35, handleLength: 1, handleThickness: 1 });
 // 손잡이 길이·두께 슬라이더 (배율, 100% = 기본 크기)
 const SIZES = Object.freeze({
     handleLength: { label: '손잡이 길이', min: 0.5, max: 2.5, css: '--tbp-len' },
@@ -76,6 +76,8 @@ function setOpen(value) {
     if (!value && drawerOpen()) value = true;
     opened = value;
     body.classList.toggle('tbp-hidden', !value);
+    // 끄는 동안에는 바뀌지 않는 '닫힘' 표시. Chat Top Bar 함께 숨기기가 이것을 본다(끌다가 화면이 들썩이지 않게)
+    body.classList.toggle('tbp-closed', !value);
     handle?.setAttribute('aria-expanded', String(value));
     handle?.setAttribute('title', value ? '위로 밀거나 눌러서 메뉴 숨기기' : '아래로 끌거나 눌러서 메뉴 열기');
     setShown(value ? height : 0);
@@ -87,13 +89,14 @@ function applySizes() {
 
 function applyEnabled() {
     body.classList.toggle('tbp-on', settings.enabled);
+    body.classList.toggle('tbp-hide-chatbar', settings.enabled && settings.hideChatBar);
     root.style.setProperty('--tbp-handle-opacity', String(settings.handleOpacity));
     applySizes();
     if (settings.enabled) {
         measure();
         setOpen(drawerOpen());
     } else {
-        body.classList.remove('tbp-hidden', 'tbp-dragging');
+        body.classList.remove('tbp-hidden', 'tbp-closed', 'tbp-dragging');
         clearPaint();
         opened = false;
         drag = null;
@@ -235,6 +238,8 @@ function buildSettings() {
             <label class="checkbox_label tbp-row"><input id="tbp-enabled" type="checkbox"> 상단 메뉴 숨기기</label>
             <div class="tbp-note">맨 위 가운데 손잡이를 아래로 끌거나 누르면 메뉴가 열립니다. 위로 밀면 다시 숨겨요.</div>
             <label class="checkbox_label tbp-row"><input id="tbp-close-chat" type="checkbox"> 채팅을 누르면 메뉴 닫기</label>
+            <label class="checkbox_label tbp-row"><input id="tbp-hide-chatbar" type="checkbox"> Chat Top Bar 줄도 같이 숨기기</label>
+            <div class="tbp-note">Chat Top Bar 확장이 있을 때만 쓰입니다. 메뉴를 열면 메뉴 아래에 같이 나옵니다.</div>
             <div class="tbp-row"><span>손잡이 진하기</span><input id="tbp-opacity" type="range" min="0.05" max="1" step="0.05"><span id="tbp-opacity-value"></span></div>
             ${Object.entries(SIZES).map(([key, size]) => `<div class="tbp-row"><span>${size.label}</span><input data-tbp-size="${key}" type="range" min="${size.min}" max="${size.max}" step="0.1"><span data-tbp-size-value="${key}"></span></div>`).join('')}
         </div>
@@ -244,16 +249,19 @@ function buildSettings() {
 
     const enabled = document.getElementById('tbp-enabled');
     const closeChat = document.getElementById('tbp-close-chat');
+    const hideChatBar = document.getElementById('tbp-hide-chatbar');
     const opacity = document.getElementById('tbp-opacity');
     const opacityValue = document.getElementById('tbp-opacity-value');
     if (!enabled) return;
     enabled.checked = settings.enabled;
     closeChat.checked = settings.closeOnChat;
+    hideChatBar.checked = settings.hideChatBar;
     opacity.value = String(settings.handleOpacity);
     opacityValue.textContent = `${Math.round(settings.handleOpacity * 100)}%`;
 
     enabled.addEventListener('change', () => { settings.enabled = enabled.checked; saveSettings(); applyEnabled(); });
     closeChat.addEventListener('change', () => { settings.closeOnChat = closeChat.checked; saveSettings(); });
+    hideChatBar.addEventListener('change', () => { settings.hideChatBar = hideChatBar.checked; saveSettings(); applyEnabled(); });
     opacity.addEventListener('input', () => {
         settings.handleOpacity = Number(opacity.value);
         opacityValue.textContent = `${Math.round(settings.handleOpacity * 100)}%`;
